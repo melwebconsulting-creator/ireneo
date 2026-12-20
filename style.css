@@ -126,6 +126,15 @@ button {
   pointer-events: none;
 }
 
+.fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 60;
+  pointer-events: none;
+}
+
 main,
 .site-footer {
   position: relative;
@@ -415,11 +424,11 @@ main,
   flex-shrink: 0;
 }
 
-/* Scroll reveal */
+/* Scroll reveal — visible by default so tall sections never get stuck hidden */
 .reveal-on-scroll {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.8s var(--ease-settle), transform 0.8s var(--ease-settle);
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.7s var(--ease-settle), transform 0.7s var(--ease-settle);
 }
 
 .reveal-on-scroll.is-visible {
@@ -644,8 +653,8 @@ main,
 .envelope-section {
   position: relative;
   padding: 120px 0 110px;
-  background: radial-gradient(circle at 50% 48%, rgba(126, 28, 46, 0.14) 0%, transparent 56%),
-    linear-gradient(180deg, var(--navy-deep) 0%, var(--navy-mid) 50%, #06121b 100%);
+  background: radial-gradient(circle at 50% 48%, rgba(126, 28, 46, 0.18) 0%, transparent 58%),
+    linear-gradient(180deg, rgba(5, 10, 21, 0.72) 0%, rgba(8, 16, 34, 0.42) 50%, rgba(6, 18, 27, 0.56) 100%);
 }
 
 .envelope-stage {
@@ -951,7 +960,7 @@ main,
 .letter-section {
   position: relative;
   padding: 96px 0 120px;
-  background: linear-gradient(180deg, #06121b 0%, var(--pine) 48%, #07191a 100%);
+  background: linear-gradient(180deg, rgba(6, 18, 27, 0.52) 0%, rgba(11, 36, 29, 0.46) 50%, rgba(7, 25, 26, 0.48) 100%);
 }
 
 .letter-layout {
@@ -1211,7 +1220,7 @@ main,
 .gallery-section {
   position: relative;
   padding: 112px 0 120px;
-  background: linear-gradient(180deg, #07191a 0%, var(--navy-mid) 52%, var(--navy-deep) 100%);
+  background: linear-gradient(180deg, rgba(7, 25, 26, 0.45) 0%, rgba(8, 16, 34, 0.42) 52%, rgba(5, 10, 21, 0.52) 100%);
 }
 
 .polaroid-grid {
@@ -1379,9 +1388,9 @@ main,
 .surprises-section {
   position: relative;
   padding: 112px 0 120px;
-  background: radial-gradient(circle at 26% 36%, rgba(11, 36, 29, 0.55) 0%, transparent 52%),
-    radial-gradient(circle at 76% 42%, rgba(126, 28, 46, 0.22) 0%, transparent 50%),
-    linear-gradient(180deg, var(--navy-deep) 0%, #071614 55%, var(--navy-deep) 100%);
+  background: radial-gradient(circle at 26% 36%, rgba(11, 36, 29, 0.46) 0%, transparent 56%),
+    radial-gradient(circle at 76% 42%, rgba(126, 28, 46, 0.2) 0%, transparent 52%),
+    linear-gradient(180deg, rgba(5, 10, 21, 0.48) 0%, rgba(7, 22, 20, 0.42) 55%, rgba(5, 10, 21, 0.48) 100%);
 }
 
 .progress-counter {
@@ -1416,8 +1425,9 @@ main,
   aspect-ratio: 3 / 4;
   border-radius: 18px;
   overflow: hidden;
-  background: var(--navy-deep);
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(226, 192, 125, 0.2);
+  background: #071512;
+  border: 1px solid rgba(226, 192, 125, 0.34);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.58), 0 0 42px rgba(226, 192, 125, 0.14);
 }
 
 .tree-image {
@@ -1425,6 +1435,7 @@ main,
   height: 100%;
   object-fit: cover;
   display: block;
+  filter: brightness(1.08) contrast(1.04);
 }
 
 .tree-vignette {
@@ -1872,8 +1883,8 @@ main,
   position: relative;
   padding: 112px 0 124px;
   text-align: center;
-  background: radial-gradient(circle at 50% 34%, rgba(226, 192, 125, 0.12) 0%, transparent 50%),
-    linear-gradient(180deg, var(--navy-deep) 0%, var(--navy-mid) 55%, var(--navy-deep) 100%);
+  background: radial-gradient(circle at 50% 34%, rgba(226, 192, 125, 0.16) 0%, transparent 52%),
+    linear-gradient(180deg, rgba(5, 10, 21, 0.52) 0%, rgba(8, 16, 34, 0.34) 55%, rgba(5, 10, 21, 0.68) 100%);
   overflow: hidden;
 }
 

@@ -28,9 +28,13 @@
 
     <!-- Full-Viewport Animated Night Sky Canvas -->
     <canvas id="sky-canvas" class="sky-canvas" aria-hidden="true"></canvas>
+    <!-- Foreground Fireworks, Shooting Stars & Sparkle Overlay Canvas -->
+    <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
 
     <!-- Background Music -->
-    <audio id="bg-music" src="./assets/look-after-you.mp3" loop preload="metadata"></audio>
+    <audio id="bg-music" loop preload="auto">
+      <source src="./assets/look-after-you.mp3" type="audio/mpeg" />
+    </audio>
 
     <!-- Top Navigation -->
     <header class="site-header" id="site-header">
@@ -394,7 +398,8 @@
               <div class="polaroid-frame polaroid-frame-landscape">
                 <video
                   src="./assets/video1.mp4#t=0.1"
-                  preload="metadata"
+                  poster="./assets/video1-poster.jpg"
+                  preload="auto"
                   muted
                   playsinline
                   class="polaroid-media"
@@ -429,7 +434,6 @@
                   src="./assets/little-ireneo.jpg"
                   alt="Little Ireneo smiling softly"
                   class="polaroid-media polaroid-photo"
-                  loading="lazy"
                   decoding="async"
                 />
               </div>
@@ -458,7 +462,8 @@
               <div class="polaroid-frame polaroid-frame-portrait">
                 <video
                   src="./assets/video2.mp4#t=0.1"
-                  preload="metadata"
+                  poster="./assets/video2-poster.jpg"
+                  preload="auto"
                   muted
                   playsinline
                   class="polaroid-media"
@@ -491,7 +496,8 @@
               <div class="polaroid-frame polaroid-frame-portrait">
                 <video
                   src="./assets/video3.mp4#t=0.1"
-                  preload="metadata"
+                  poster="./assets/video3-poster.jpg"
+                  preload="auto"
                   muted
                   playsinline
                   class="polaroid-media"
@@ -524,7 +530,8 @@
               <div class="polaroid-frame polaroid-frame-portrait">
                 <video
                   src="./assets/video4.mp4#t=0.1"
-                  preload="metadata"
+                  poster="./assets/video4-poster.jpg"
+                  preload="auto"
                   muted
                   playsinline
                   class="polaroid-media"
@@ -566,7 +573,6 @@
                   src="./assets/christmas-tree.jpg"
                   alt="Decorated evergreen Christmas tree glowing with warm fairy lights and burgundy ribbons"
                   class="tree-image"
-                  loading="lazy"
                   decoding="async"
                 />
                 <div class="tree-vignette" aria-hidden="true"></div>
@@ -803,7 +809,6 @@
           alt=""
           class="newyear-bg-img"
           aria-hidden="true"
-          loading="lazy"
           decoding="async"
         />
         <div class="newyear-scrim" aria-hidden="true"></div>
@@ -1069,6 +1074,6 @@
       </div>
     </div>
 
-    <script type="module" src="./script.js"></script>
+    <script src="./script.js" defer></script>
   </body>
 </html>

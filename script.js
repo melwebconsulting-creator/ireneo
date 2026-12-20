@@ -11,12 +11,14 @@
       type: 'video',
       src: './assets/video1.mp4#t=0.1',
       playbackSrc: './assets/video1.mp4',
+      poster: './assets/video1-poster.jpg',
       caption: 'You deserve a kind world',
     },
     {
       type: 'image',
       src: './assets/little-ireneo.jpg',
       playbackSrc: './assets/little-ireneo.jpg',
+      poster: '',
       caption:
         "To little Ireneo, look how far you've come! Amping always!. The world still has so many beautiful things waiting for you.",
     },
@@ -24,28 +26,34 @@
       type: 'video',
       src: './assets/video2.mp4#t=0.1',
       playbackSrc: './assets/video2.mp4',
+      poster: './assets/video2-poster.jpg',
       caption: "don't hide your pain, Ren.",
     },
     {
       type: 'video',
       src: './assets/video3.mp4#t=0.1',
       playbackSrc: './assets/video3.mp4',
+      poster: './assets/video3-poster.jpg',
       caption: 'you\u2019ll be okay, just pray and pray',
     },
     {
       type: 'video',
       src: './assets/video4.mp4#t=0.1',
       playbackSrc: './assets/video4.mp4',
+      poster: './assets/video4-poster.jpg',
       caption: 'Sending virtual hugs to you!',
     },
   ];
 
   /* ==========================================================================
-     1. Full-Viewport HTML5 Canvas Night Sky
-        Stars, constellations, falling snow, shooting stars, fireworks, sparkles
+     1. Dual-Layer HTML5 Canvas Night Sky
+        sky-canvas (behind content): stars, constellations, falling snow
+        fx-canvas  (above sections): shooting stars, fireworks, sparkles/hearts
      ========================================================================== */
   const canvas = document.getElementById('sky-canvas');
   const ctx = canvas ? canvas.getContext('2d') : null;
+  const fxCanvas = document.getElementById('fx-canvas');
+  const fxCtx = fxCanvas ? fxCanvas.getContext('2d') : null;
 
   let viewW = window.innerWidth;
   let viewH = window.innerHeight;
@@ -59,13 +67,19 @@
   let shootingTimer = 0;
 
   function resizeCanvas() {
-    if (!canvas || !ctx) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     viewW = window.innerWidth;
     viewH = window.innerHeight;
-    canvas.width = Math.floor(viewW * dpr);
-    canvas.height = Math.floor(viewH * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (canvas && ctx) {
+      canvas.width = Math.floor(viewW * dpr);
+      canvas.height = Math.floor(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    if (fxCanvas && fxCtx) {
+      fxCanvas.width = Math.floor(viewW * dpr);
+      fxCanvas.height = Math.floor(viewH * dpr);
+      fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
     seedSky();
   }
 
@@ -207,13 +221,18 @@
   }
 
   function launchFireworksSalvo() {
+    // Immediate bright burst right across the visible upper sky
+    explodeFirework(viewW * 0.28, viewH * 0.28);
+    explodeFirework(viewW * 0.72, viewH * 0.24);
+    explodeFirework(viewW * 0.5, viewH * 0.19);
+    // Followed by a choreographed rising salvo
     const bursts = 6;
     for (let i = 0; i < bursts; i++) {
       window.setTimeout(() => {
-        const x = viewW * (0.15 + (i % 3) * 0.34 + (Math.random() - 0.5) * 0.14);
-        const y = viewH * (0.15 + Math.random() * 0.3);
+        const x = viewW * (0.14 + (i % 3) * 0.35 + (Math.random() - 0.5) * 0.12);
+        const y = viewH * (0.14 + Math.random() * 0.32);
         launchFirework(x, y);
-      }, i * 260);
+      }, 220 + i * 280);
     }
   }
 
@@ -241,28 +260,30 @@
     }
   }
 
-  function drawHeart(x, y, size, color, alpha) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = color;
-    ctx.beginPath();
+  function drawHeart(targetCtx, x, y, size, color, alpha) {
+    targetCtx.save();
+    targetCtx.translate(x, y);
+    targetCtx.globalAlpha = alpha;
+    targetCtx.fillStyle = color;
+    targetCtx.beginPath();
     const s = size * 0.55;
-    ctx.moveTo(0, s * 0.8);
-    ctx.bezierCurveTo(-s * 1.6, -s * 0.4, -s * 0.9, -s * 1.8, 0, -s * 0.7);
-    ctx.bezierCurveTo(s * 0.9, -s * 1.8, s * 1.6, -s * 0.4, 0, s * 0.8);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
+    targetCtx.moveTo(0, s * 0.8);
+    targetCtx.bezierCurveTo(-s * 1.6, -s * 0.4, -s * 0.9, -s * 1.8, 0, -s * 0.7);
+    targetCtx.bezierCurveTo(s * 0.9, -s * 1.8, s * 1.6, -s * 0.4, 0, s * 0.8);
+    targetCtx.closePath();
+    targetCtx.fill();
+    targetCtx.restore();
   }
 
   function renderSky(now) {
     if (!ctx) return;
+    const drawFx = fxCtx || ctx;
     const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
     lastFrameTime = now;
     const tSec = now * 0.001;
 
     ctx.clearRect(0, 0, viewW, viewH);
+    if (fxCtx) fxCtx.clearRect(0, 0, viewW, viewH);
 
     // Constellations
     ctx.save();
@@ -331,7 +352,7 @@
       }
     }
 
-    // Update & draw shooting stars
+    // Update & draw shooting stars on foreground overlay canvas
     for (let i = shootingStars.length - 1; i >= 0; i--) {
       const st = shootingStars[i];
       st.life += dt;
@@ -347,26 +368,26 @@
       const tailX = st.x - (st.vx / norm) * st.len;
       const tailY = st.y - (st.vy / norm) * st.len;
 
-      const grad = ctx.createLinearGradient(st.x, st.y, tailX, tailY);
+      const grad = drawFx.createLinearGradient(st.x, st.y, tailX, tailY);
       grad.addColorStop(0, `rgba(255, 249, 232, ${alpha})`);
-      grad.addColorStop(0.35, `rgba(244, 220, 165, ${alpha * 0.65})`);
+      grad.addColorStop(0.35, `rgba(244, 220, 165, ${alpha * 0.78})`);
       grad.addColorStop(1, 'rgba(226, 192, 125, 0)');
 
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 2.2;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(st.x, st.y);
-      ctx.lineTo(tailX, tailY);
-      ctx.stroke();
+      drawFx.strokeStyle = grad;
+      drawFx.lineWidth = 2.6;
+      drawFx.lineCap = 'round';
+      drawFx.beginPath();
+      drawFx.moveTo(st.x, st.y);
+      drawFx.lineTo(tailX, tailY);
+      drawFx.stroke();
 
-      ctx.fillStyle = `rgba(255, 253, 245, ${alpha})`;
-      ctx.beginPath();
-      ctx.arc(st.x, st.y, 2.4, 0, Math.PI * 2);
-      ctx.fill();
+      drawFx.fillStyle = `rgba(255, 253, 245, ${alpha})`;
+      drawFx.beginPath();
+      drawFx.arc(st.x, st.y, 3, 0, Math.PI * 2);
+      drawFx.fill();
     }
 
-    // Update & draw firework rockets
+    // Update & draw firework rockets on foreground overlay canvas
     for (let i = rockets.length - 1; i >= 0; i--) {
       const r = rockets[i];
       r.t += dt;
@@ -375,18 +396,18 @@
       r.x = r.startX + (r.targetX - r.startX) * eased;
       r.y = r.startY + (r.targetY - r.startY) * eased;
       r.trail.push({ x: r.x, y: r.y });
-      if (r.trail.length > 10) r.trail.shift();
+      if (r.trail.length > 12) r.trail.shift();
 
-      ctx.save();
-      ctx.beginPath();
+      drawFx.save();
+      drawFx.beginPath();
       r.trail.forEach((pt, idx) => {
-        if (idx === 0) ctx.moveTo(pt.x, pt.y);
-        else ctx.lineTo(pt.x, pt.y);
+        if (idx === 0) drawFx.moveTo(pt.x, pt.y);
+        else drawFx.lineTo(pt.x, pt.y);
       });
-      ctx.strokeStyle = 'rgba(244, 220, 165, 0.72)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.restore();
+      drawFx.strokeStyle = 'rgba(244, 220, 165, 0.88)';
+      drawFx.lineWidth = 2.6;
+      drawFx.stroke();
+      drawFx.restore();
 
       if (progress >= 1) {
         explodeFirework(r.targetX, r.targetY, r.palette);
@@ -394,7 +415,7 @@
       }
     }
 
-    // Update & draw sparks and heart particles
+    // Update & draw sparks and heart particles on foreground overlay canvas
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.life += dt;
@@ -411,17 +432,21 @@
 
       const alpha = Math.max(0, 1 - ratio * ratio);
       if (p.kind === 'heart') {
-        drawHeart(p.x, p.y, p.size, p.color, alpha);
+        drawHeart(drawFx, p.x, p.y, p.size, p.color, alpha);
       } else {
         const flicker = p.crackle && ratio > 0.65 ? (Math.random() > 0.45 ? 1 : 0.25) : 1;
-        ctx.globalAlpha = alpha * flicker;
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * (1 - ratio * 0.45), 0, Math.PI * 2);
-        ctx.fill();
+        drawFx.save();
+        drawFx.globalAlpha = alpha * flicker;
+        drawFx.shadowBlur = 10;
+        drawFx.shadowColor = p.color;
+        drawFx.fillStyle = p.color;
+        drawFx.beginPath();
+        drawFx.arc(p.x, p.y, Math.max(0.8, p.size * (1.15 - ratio * 0.45)), 0, Math.PI * 2);
+        drawFx.fill();
+        drawFx.restore();
       }
     }
-    ctx.globalAlpha = 1;
+    drawFx.globalAlpha = 1;
 
     requestAnimationFrame(renderSky);
   }
@@ -510,25 +535,41 @@
   }
 
   if (audio) {
-    audio.addEventListener('play', () => syncMusicUI(true));
+    const artistEl = document.querySelector('.player-artist');
+    audio.addEventListener('play', () => {
+      syncMusicUI(true);
+      if (artistEl) artistEl.textContent = 'The Fray';
+    });
     audio.addEventListener('pause', () => syncMusicUI(false));
     audio.addEventListener('ended', () => syncMusicUI(false));
+    audio.addEventListener('error', () => {
+      syncMusicUI(false);
+      if (artistEl) artistEl.textContent = 'Audio unavailable';
+    });
     // Attempt autoplay honestly on load
     tryPlayMusic(false);
   }
 
   // First user interaction unlocks audio cleanly if browser blocked autoplay
-  function handleFirstGesture(event) {
+  async function handleFirstGesture(event) {
     if (event.target instanceof Element && event.target.closest('#player-toggle, #hero-music-btn')) {
       return;
     }
     if (audio && audio.paused && !userPausedMusic) {
-      tryPlayMusic(false);
+      const started = await tryPlayMusic(false);
+      if (started) {
+        document.removeEventListener('click', handleFirstGesture);
+        document.removeEventListener('touchend', handleFirstGesture);
+        document.removeEventListener('keydown', handleFirstGesture);
+      }
+    } else {
+      document.removeEventListener('click', handleFirstGesture);
+      document.removeEventListener('touchend', handleFirstGesture);
+      document.removeEventListener('keydown', handleFirstGesture);
     }
-    document.removeEventListener('pointerdown', handleFirstGesture);
-    document.removeEventListener('keydown', handleFirstGesture);
   }
-  document.addEventListener('pointerdown', handleFirstGesture, { passive: true });
+  document.addEventListener('click', handleFirstGesture, { passive: true });
+  document.addEventListener('touchend', handleFirstGesture, { passive: true });
   document.addEventListener('keydown', handleFirstGesture);
 
   if (playerToggleBtn) {
@@ -816,13 +857,19 @@
       lightboxImage.hidden = true;
       lightboxImage.removeAttribute('src');
       lightboxVideo.hidden = false;
+      if (item.poster) {
+        lightboxVideo.setAttribute('poster', item.poster);
+      } else {
+        lightboxVideo.removeAttribute('poster');
+      }
       lightboxVideo.src = item.playbackSrc;
-      lightboxVideo.currentTime = 0;
+      lightboxVideo.load();
       lightboxVideo.play().catch(() => {});
     } else {
       lightboxVideo.pause();
       lightboxVideo.hidden = true;
       lightboxVideo.removeAttribute('src');
+      lightboxVideo.removeAttribute('poster');
       lightboxImage.hidden = false;
       lightboxImage.src = item.playbackSrc;
       lightboxImage.alt = item.caption;
@@ -1035,8 +1082,9 @@
 
   if (shootingStarBtn) {
     shootingStarBtn.addEventListener('click', () => {
-      spawnShootingStar(viewW * 0.12, viewH * 0.16);
-      window.setTimeout(() => spawnShootingStar(viewW * 0.28, viewH * 0.08), 320);
+      spawnShootingStar(viewW * 0.08, viewH * 0.14);
+      window.setTimeout(() => spawnShootingStar(viewW * 0.28, viewH * 0.08), 260);
+      window.setTimeout(() => spawnShootingStar(viewW * 0.18, viewH * 0.28), 540);
     });
   }
 
